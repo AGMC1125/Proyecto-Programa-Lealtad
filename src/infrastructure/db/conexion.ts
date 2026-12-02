@@ -9,7 +9,13 @@ export function obtenerSql(): Sql {
   if (!globalConexion.sqlLealtad) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("Falta DATABASE_URL en las variables de entorno");
-    globalConexion.sqlLealtad = postgres(url, { prepare: false, max: 3, idle_timeout: 20 });
+    globalConexion.sqlLealtad = postgres(url, {
+      prepare: false,
+      max: 3,
+      idle_timeout: 20,
+      // Los id bigint llegan como número y no como texto.
+      types: { bigint: { to: 20, from: [20], serialize: (valor: number) => String(valor), parse: (valor: string) => Number(valor) } },
+    });
   }
   return globalConexion.sqlLealtad;
 }
