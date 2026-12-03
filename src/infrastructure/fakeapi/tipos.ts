@@ -1,4 +1,4 @@
-export type RecursoFakeapi = "users" | "orders" | "payments";
+export type RecursoFakeapi = "users" | "orders" | "payments" | "products";
 
 export interface RespuestaPagina<T> {
   data: T[];

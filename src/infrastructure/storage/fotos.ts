@@ -25,3 +25,16 @@ export async function subirFotoDeRecompensa(archivo: File): Promise<string> {
   if (!respuesta.ok) throw new Error(`Supabase Storage respondió ${respuesta.status}`);
   return `${prefijoDeFotos()}${nombre}`;
 }
+
+// Copia la miniatura de un producto a nuestro almacenamiento; si algo falla, la recompensa se crea sin foto.
+export async function copiarFotoDesdeUrl(url: string): Promise<string | null> {
+  try {
+    if (new URL(url).protocol !== "https:") return null;
+    const respuesta = await fetch(url, { signal: AbortSignal.timeout(8_000) });
+    if (!respuesta.ok) return null;
+    const tipo = respuesta.headers.get("content-type")?.split(";")[0] ?? "";
+    return await subirFotoDeRecompensa(new File([await respuesta.blob()], "foto", { type: tipo }));
+  } catch {
+    return null;
+  }
+}

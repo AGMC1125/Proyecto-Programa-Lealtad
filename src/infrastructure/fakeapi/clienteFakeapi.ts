@@ -49,13 +49,13 @@ export class ClienteFakeapi {
     }
   }
 
-  private async obtenerPagina<T>(recurso: RecursoFakeapi, pagina: number): Promise<RespuestaPagina<T>> {
+  async obtenerPagina<T>(recurso: RecursoFakeapi, pagina: number, porPagina = TAMANO_PAGINA): Promise<RespuestaPagina<T>> {
     let ultimoError = new ErrorFakeapi("Sin intentos", true);
 
     for (let intento = 1; intento <= MAXIMO_INTENTOS; intento++) {
       this.peticiones += 1;
       try {
-        const respuesta = await this.pedir(recurso, pagina);
+        const respuesta = await this.pedir(recurso, pagina, porPagina);
         if (respuesta.status === 429) {
           ultimoError = new ErrorFakeapi("La fuente respondió 429 (límite de peticiones)", true);
           await esperar(esperaPorLimite(respuesta));
@@ -72,8 +72,25 @@ export class ClienteFakeapi {
     throw ultimoError;
   }
 
-  private pedir(recurso: RecursoFakeapi, pagina: number): Promise<Response> {
-    const url = `${this.urlBase}/${recurso}?per_page=${TAMANO_PAGINA}&page=${pagina}`;
+  // Consulta puntual de un producto (importación al catálogo); null si la fuente no lo tiene.
+  async obtenerProducto(id: number): Promise<unknown | null> {
+    this.peticiones += 1;
+    let respuesta: Response;
+    try {
+      respuesta = await this.pedirUrl(`${this.urlBase}/products/${id}`);
+    } catch {
+      throw new ErrorFakeapi(`Fallo de red o tiempo agotado al consultar el producto ${id}`, true);
+    }
+    if (respuesta.status === 404) return null;
+    if (!respuesta.ok) throw new ErrorFakeapi(`La fuente respondió HTTP ${respuesta.status}`, respuesta.status >= 500);
+    return ((await respuesta.json()) as { data?: unknown }).data ?? null;
+  }
+
+  private pedir(recurso: RecursoFakeapi, pagina: number, porPagina: number): Promise<Response> {
+    return this.pedirUrl(`${this.urlBase}/${recurso}?per_page=${porPagina}&page=${pagina}`);
+  }
+
+  private pedirUrl(url: string): Promise<Response> {
     return fetch(url, {
       headers: { Authorization: `Bearer ${this.apiKey}` },
       signal: AbortSignal.timeout(TIMEOUT_POR_PETICION_MS),

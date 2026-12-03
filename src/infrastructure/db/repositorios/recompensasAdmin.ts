@@ -76,3 +76,26 @@ export async function actualizarRecompensa(sql: Ejecutor, id: number, datos: Dat
   const filas = await sql`update recompensas set ${sql(columnas(datos))} where id = ${id} returning id`;
   return filas.length > 0;
 }
+
+// El índice único de producto_origen_id evita importar dos veces el mismo producto; devuelve null si ya existía.
+export async function insertarRecompensaImportada(sql: Ejecutor, datos: DatosGuardado, productoOrigenId: number): Promise<number | null> {
+  const [fila] = await sql<{ id: number }[]>`
+    insert into recompensas ${sql({ ...columnas(datos), producto_origen_id: productoOrigenId })}
+    on conflict (producto_origen_id) do nothing returning id`;
+  return fila?.id ?? null;
+}
+
+export async function productosYaImportados(sql: Ejecutor, ids: number[]): Promise<Set<number>> {
+  if (ids.length === 0) return new Set();
+  const filas = await sql<{ producto_origen_id: number }[]>`select producto_origen_id from recompensas where producto_origen_id in ${sql(ids)}`;
+  return new Set(filas.map((fila) => fila.producto_origen_id));
+}
+
+// El descuento activo y con existencias que cuesta menos puntos, para sugerirlo en los mensajes a clientes.
+export async function descuentoMasAccesible(sql: Ejecutor): Promise<{ nombre: string; puntos: number } | null> {
+  const [fila] = await sql<{ nombre: string; puntos: number }[]>`
+    select nombre, puntos from recompensas
+    where activo and tipo = 'descuento' and (stock is null or stock > 0)
+    order by puntos, id limit 1`;
+  return fila ?? null;
+}
