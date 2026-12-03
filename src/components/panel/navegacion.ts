@@ -18,4 +18,5 @@ export const ENLACES: EnlaceNavegacion[] = [
   { href: "/usuarios", etiqueta: "Usuarios", icono: "usuarios", permiso: "gestionar_usuarios" },
   { href: "/roles", etiqueta: "Roles", icono: "roles", permiso: "gestionar_roles" },
   { href: "/tokens", etiqueta: "Tokens de API", icono: "tokens", permiso: "gestionar_tokens" },
+  { href: "/sincronizacion", etiqueta: "Sincronización", icono: "sincronizacion", permiso: "ejecutar_sincronizacion" },
 ];
