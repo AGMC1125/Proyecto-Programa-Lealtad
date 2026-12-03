@@ -4,7 +4,7 @@ import { leerJson, responder } from "@/lib/http";
 import { guardarCookieDeCliente } from "@/lib/sesionCliente";
 
 const esquema = z.object({
-  correo: z.string().trim().toLowerCase().email("Correo inválido"),
+  correo: z.string().trim().toLowerCase().email("El correo no tiene un formato válido"),
   password: z.string().min(1, "Escribe tu contraseña"),
 });
 

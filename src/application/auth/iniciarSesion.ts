@@ -6,6 +6,7 @@ import {
   limpiarFallosDeLogin,
   registrarFalloDeLogin,
 } from "@/infrastructure/db/repositorios/usuarios";
+import { mensajeDeBloqueo } from "@/lib/bloqueo";
 import { demasiadosIntentos, ErrorHttp } from "@/lib/errores";
 import { cifrarPassword, crearToken, hashToken, verificarPassword } from "@/lib/seguridad";
 
@@ -20,12 +21,19 @@ export async function iniciarSesion(correo: string, password: string): Promise<{
   const usuario = await buscarUsuarioPorCorreo(sql, correo);
 
   if (usuario?.bloqueado_hasta && usuario.bloqueado_hasta > new Date()) {
-    throw demasiadosIntentos("Cuenta bloqueada temporalmente por intentos fallidos. Intenta más tarde.");
+    throw demasiadosIntentos(mensajeDeBloqueo(usuario.bloqueado_hasta));
   }
 
   const correcta = await verificarPassword(password, usuario?.password_hash ?? (await obtenerHashDeRelleno()));
-  if (!usuario || !usuario.activo || !correcta) {
-    if (usuario) await registrarFalloDeLogin(sql, usuario.id);
+  // Solo quien conoce la contraseña llega a saber que la cuenta está desactivada.
+  if (usuario && correcta && !usuario.activo) {
+    throw new ErrorHttp(403, "Tu cuenta está desactivada. Pide a un administrador que la reactive.");
+  }
+  if (!usuario || !correcta) {
+    if (usuario) {
+      await registrarFalloDeLogin(sql, usuario.id);
+      await registrarAuditoria(sql, usuario.correo, "inicio_sesion_fallido");
+    }
     throw new ErrorHttp(401, "Correo o contraseña incorrectos");
   }
 
