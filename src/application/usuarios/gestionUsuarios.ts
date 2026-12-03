@@ -49,6 +49,8 @@ export async function modificarUsuario(id: number, cambios: CambiosDeUsuario, ac
     Object.assign(campos, { password_hash: await cifrarPassword(cambios.password), intentos_fallidos: 0, bloqueado_hasta: null });
   }
 
+  if (Object.keys(campos).length === 0) throw solicitudInvalida("No se indicó ningún cambio");
+
   await sql.begin(async (tx) => {
     await actualizarUsuario(tx, id, campos);
     await verificarQuedaAdministrador(tx);

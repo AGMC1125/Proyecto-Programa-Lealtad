@@ -1,13 +1,57 @@
-export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string };
+export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string; estado: number };
 
-// Envía JSON a una ruta de la API y devuelve el resultado o el mensaje de error que mandó el servidor.
-export async function pedirJson<T = unknown>(url: string, metodo: "POST" | "PATCH" | "DELETE", cuerpo?: unknown): Promise<Resultado<T>> {
-  const respuesta = await fetch(url, {
+const SIN_CONEXION = "No se pudo conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.";
+const ERROR_DEL_SERVIDOR = "Ocurrió un error inesperado en el servidor. Inténtalo de nuevo en unos minutos; si continúa, avisa al administrador.";
+const ERROR_GENERICO = "No se pudo completar la acción. Inténtalo de nuevo.";
+
+// Los errores esperados (4xx) traen su explicación desde el servidor; los fallos internos no se muestran tal cual.
+// El 502 (falla de una fuente externa) también llega ya explicado.
+function mensajeDeError(estado: number, mensajeDelServidor: unknown): string {
+  if (estado >= 500 && estado !== 502) return ERROR_DEL_SERVIDOR;
+  return typeof mensajeDelServidor === "string" && mensajeDelServidor ? mensajeDelServidor : ERROR_GENERICO;
+}
+
+async function pedir<T>(url: string, opciones: RequestInit): Promise<Resultado<T>> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(url, opciones);
+  } catch {
+    return { ok: false, estado: 0, error: SIN_CONEXION };
+  }
+  const datos = await respuesta.json().catch(() => null);
+  if (respuesta.ok) return { ok: true, datos: datos as T };
+  return { ok: false, estado: respuesta.status, error: mensajeDeError(respuesta.status, datos?.error) };
+}
+
+// Envía JSON a una ruta de la API y devuelve el resultado o un mensaje de error explicado para el usuario.
+export function pedirJson<T = unknown>(url: string, metodo: "POST" | "PUT" | "PATCH" | "DELETE", cuerpo?: unknown): Promise<Resultado<T>> {
+  return pedir<T>(url, {
     method: metodo,
     headers: cuerpo === undefined ? undefined : { "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
-  const datos = await respuesta.json().catch(() => null);
-  if (respuesta.ok) return { ok: true, datos: datos as T };
-  return { ok: false, error: datos?.error ?? "No se pudo completar la acción" };
+}
+
+export function pedirFormulario<T = unknown>(url: string, datos: FormData): Promise<Resultado<T>> {
+  return pedir<T>(url, { method: "POST", body: datos });
+}
+
+// Descarga un archivo desde una ruta protegida; si el servidor responde con error, devuelve su explicación.
+export async function descargarArchivo(url: string, nombreDeArchivo: string): Promise<Resultado<null>> {
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(url);
+  } catch {
+    return { ok: false, estado: 0, error: SIN_CONEXION };
+  }
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => null);
+    return { ok: false, estado: respuesta.status, error: mensajeDeError(respuesta.status, datos?.error) };
+  }
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(await respuesta.blob());
+  enlace.download = nombreDeArchivo;
+  enlace.click();
+  URL.revokeObjectURL(enlace.href);
+  return { ok: true, datos: null };
 }
