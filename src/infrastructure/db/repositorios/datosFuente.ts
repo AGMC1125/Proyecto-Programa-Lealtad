@@ -4,6 +4,7 @@ import { enLotes } from "../lotes";
 
 const LOTE = 500;
 
+// Con acceso al portal el correo es el usuario de entrada: la sincronización no lo cambia para no dejar al cliente fuera.
 export async function guardarClientes(sql: Ejecutor, clientes: ClienteNormalizado[]): Promise<void> {
   for (const lote of enLotes(clientes, LOTE)) {
     const filas = lote.map((c) => ({
@@ -17,7 +18,11 @@ export async function guardarClientes(sql: Ejecutor, clientes: ClienteNormalizad
     await sql`
       insert into clientes ${sql(filas)}
       on conflict (id) do update set
-        nombre = excluded.nombre, correo = excluded.correo, telefono = excluded.telefono,
+        nombre = excluded.nombre,
+        correo = case
+          when exists (select 1 from cuentas_portal cp where cp.cliente_id = clientes.id and cp.estado <> 'sin_acceso')
+          then clientes.correo else excluded.correo end,
+        telefono = excluded.telefono,
         dob = excluded.dob, creado_origen_en = excluded.creado_origen_en`;
   }
 }
