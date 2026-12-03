@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { Boton } from "@/components/ui/Boton";
 import { CampoTexto } from "@/components/ui/CampoTexto";
 import { useDialogos } from "@/components/ui/dialogos/useDialogos";
@@ -18,7 +18,13 @@ function validar(correo: string, password: string) {
   return errores;
 }
 
-export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/login" }: { destino?: string; endpoint?: string }) {
+interface Props {
+  destino?: string;
+  endpoint?: string;
+  acento?: "marca" | "oro";
+}
+
+export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/login", acento = "marca" }: Props) {
   const router = useRouter();
   const { avisar } = useDialogos();
   const [verPassword, setVerPassword] = useState(false);
@@ -48,12 +54,13 @@ export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/lo
 
   return (
     <form onSubmit={enviar} className="space-y-5" noValidate>
-      <CampoTexto name="correo" etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@empresa.com" error={errores.correo} />
+      <CampoTexto name="correo" etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@empresa.com" icono={<Mail className="size-4" />} error={errores.correo} />
       <CampoTexto
         name="password"
         etiqueta="Contraseña"
         type={verPassword ? "text" : "password"}
         autoComplete="current-password"
+        icono={<LockKeyhole className="size-4" />}
         error={errores.password}
         derecha={
           <button
@@ -66,7 +73,7 @@ export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/lo
           </button>
         }
       />
-      <Boton type="submit" tamano="lg" className="w-full" cargando={cargando}>
+      <Boton type="submit" variante={acento === "oro" ? "oro" : "primario"} tamano="lg" className="w-full" cargando={cargando}>
         Iniciar sesión
       </Boton>
     </form>

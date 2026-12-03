@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { FormularioLogin } from "@/components/auth/FormularioLogin";
-import { PanelMarca } from "@/components/auth/PanelMarca";
-import { Logo } from "@/components/ui/Logo";
+import { MarcoLogin } from "@/components/auth/MarcoLogin";
 import { clienteDePagina } from "@/lib/paginasCliente";
 
 async function RedirigirSiHaySesion() {
@@ -12,21 +11,19 @@ async function RedirigirSiHaySesion() {
 
 export default function PaginaLoginPortal() {
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <>
       <Suspense>
         <RedirigirSiHaySesion />
       </Suspense>
-      <PanelMarca />
-      <section className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
-          <div className="mb-10 lg:hidden">
-            <Logo />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-texto">Portal de clientes</h1>
-          <p className="mb-8 mt-1.5 text-sm text-texto-suave">Consulta tus puntos y canjea recompensas.</p>
-          <FormularioLogin destino="/portal" endpoint="/api/portal/login" />
-        </div>
-      </section>
-    </main>
+      <MarcoLogin
+        variante="portal"
+        titulo="Tu portal de clientes"
+        descripcion="Consulta tus puntos, tu nivel y canjea recompensas. Tu acceso te lo entrega el equipo de atención a clientes."
+        pregunta="¿Eres parte del equipo?"
+        enlace={{ href: "/login", texto: "Ingresa al panel interno" }}
+      >
+        <FormularioLogin destino="/portal" endpoint="/api/portal/login" acento="oro" />
+      </MarcoLogin>
+    </>
   );
 }
