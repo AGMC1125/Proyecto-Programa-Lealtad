@@ -1,3 +1,4 @@
+import { mantenerCupones } from "@/application/cupones/mantenimientoCupones";
 import { calcularFidelizacion } from "@/domain/fidelizacion";
 import type { PagoDominio, PedidoDominio } from "@/domain/tipos";
 import { obtenerSql } from "@/infrastructure/db/conexion";
@@ -78,6 +79,7 @@ export async function sincronizar(): Promise<ResumenSincronizacion> {
       await guardarFidelizacion(tx, resultados);
       await reemplazarInconsistencias(tx, inconsistencias);
       await crearCuentasPortalFaltantes(tx);
+      await mantenerCupones(tx);
     });
 
     const resumen: ResumenSincronizacion = {
