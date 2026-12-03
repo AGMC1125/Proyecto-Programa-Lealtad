@@ -3,49 +3,35 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "@/components/ui/Boton";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { pedirJson } from "@/lib/peticiones";
 
 export function BotonCancelarCanje({ canjeId }: { canjeId: number }) {
   const router = useRouter();
-  const [confirmando, setConfirmando] = useState(false);
+  const { confirmar, avisar } = useDialogos();
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
 
   async function cancelar() {
+    const confirmado = await confirmar({
+      titulo: "¿Cancelar este canje?",
+      mensaje: "Recuperarás tus puntos. Esta acción no se puede deshacer.",
+      textoConfirmar: "Cancelar canje",
+      textoCancelar: "Volver",
+      destructiva: true,
+    });
+    if (!confirmado) return;
+
     setCargando(true);
-    setError("");
-    const respuesta = await fetch(`/api/portal/canjes/${canjeId}/cancelar`, { method: "POST" });
-    if (respuesta.ok) {
-      router.refresh();
-      return;
-    }
-    const cuerpo = await respuesta.json().catch(() => null);
-    setError(cuerpo?.error ?? "No se pudo cancelar el canje");
+    const resultado = await pedirJson(`/api/portal/canjes/${canjeId}/cancelar`, "POST");
     setCargando(false);
-    setConfirmando(false);
+    if (resultado.ok) avisar({ tipo: "exito", titulo: "Canje cancelado", mensaje: "Tus puntos ya están de regreso en tu saldo." });
+    else avisar({ tipo: "error", titulo: "No se pudo cancelar el canje", mensaje: resultado.error });
     router.refresh();
   }
 
   return (
-    <div className="space-y-1">
-      {confirmando ? (
-        <div className="flex gap-2">
-          <Boton variante="peligro" tamano="sm" onClick={cancelar} cargando={cargando}>
-            Sí, cancelar
-          </Boton>
-          <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(false)} disabled={cargando}>
-            Volver
-          </Boton>
-        </div>
-      ) : (
-        <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(true)}>
-          Cancelar canje
-        </Boton>
-      )}
-      {error && (
-        <p role="alert" className="text-xs text-peligro">
-          {error}
-        </p>
-      )}
-    </div>
+    <Boton variante="secundario" tamano="sm" onClick={cancelar} cargando={cargando}>
+      Cancelar canje
+    </Boton>
   );
 }

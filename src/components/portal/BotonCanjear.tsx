@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "@/components/ui/Boton";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { pedirJson } from "@/lib/peticiones";
 
 interface Props {
   recompensaId: number;
@@ -12,31 +14,34 @@ interface Props {
 
 export function BotonCanjear({ recompensaId, puntos, motivoNoDisponible }: Props) {
   const router = useRouter();
-  const [confirmando, setConfirmando] = useState(false);
+  const { confirmar, avisar } = useDialogos();
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
   const [codigo, setCodigo] = useState<string | null>(null);
   const [listo, setListo] = useState(false);
 
   async function canjear() {
-    setCargando(true);
-    setError("");
-    const respuesta = await fetch("/api/portal/canjes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ recompensaId }),
+    const puntosTexto = puntos.toLocaleString("es-MX");
+    const confirmado = await confirmar({
+      titulo: `¿Canjear por ${puntosTexto} puntos?`,
+      mensaje: "Los puntos se descontarán de tu saldo.",
+      textoConfirmar: "Canjear",
+      textoCancelar: "Cancelar",
     });
-    const cuerpo = await respuesta.json().catch(() => null);
+    if (!confirmado) return;
+
+    setCargando(true);
+    const resultado = await pedirJson<{ cuponCodigo: string | null }>("/api/portal/canjes", "POST", { recompensaId });
     setCargando(false);
 
-    if (!respuesta.ok) {
-      setError(cuerpo?.error ?? "No se pudo canjear. Intenta de nuevo.");
-      setConfirmando(false);
+    if (!resultado.ok) {
+      avisar({ tipo: "error", titulo: "No se pudo realizar el canje", mensaje: resultado.error });
       router.refresh();
       return;
     }
-    setCodigo(cuerpo.cuponCodigo);
+    const cupon = resultado.datos.cuponCodigo;
+    setCodigo(cupon);
     setListo(true);
+    avisar({ tipo: "exito", titulo: "¡Canje realizado!", mensaje: cupon ? `Tu cupón: ${cupon}` : "Revisa «Mis canjes» para ver su estado.", segundos: 6 });
     router.refresh();
   }
 
@@ -50,26 +55,10 @@ export function BotonCanjear({ recompensaId, puntos, motivoNoDisponible }: Props
 
   return (
     <div className="space-y-2">
-      {confirmando ? (
-        <div className="flex gap-2">
-          <Boton className="flex-1" onClick={canjear} cargando={cargando}>
-            Confirmar ({puntos.toLocaleString("es-MX")} pts)
-          </Boton>
-          <Boton variante="secundario" onClick={() => setConfirmando(false)} disabled={cargando}>
-            Cancelar
-          </Boton>
-        </div>
-      ) : (
-        <Boton className="w-full" disabled={motivoNoDisponible !== null} onClick={() => setConfirmando(true)}>
-          Canjear
-        </Boton>
-      )}
+      <Boton className="w-full" disabled={motivoNoDisponible !== null} onClick={canjear} cargando={cargando}>
+        Canjear
+      </Boton>
       {motivoNoDisponible && <p className="text-xs text-texto-suave">{motivoNoDisponible}</p>}
-      {error && (
-        <p role="alert" className="text-xs text-peligro">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

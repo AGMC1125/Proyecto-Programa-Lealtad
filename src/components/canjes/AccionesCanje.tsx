@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "@/components/ui/Boton";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { pedirJson } from "@/lib/peticiones";
 
 type Accion = "entregar" | "aplicar-cupon" | "cancelar";
 
@@ -15,55 +17,50 @@ interface Props {
 
 const TEXTO_PRINCIPAL = { entregar: "Marcar entregado", "aplicar-cupon": "Aplicar cupón" };
 
+const EXITO: Record<Accion, string> = {
+  entregar: "El canje quedó marcado como entregado.",
+  "aplicar-cupon": "El cupón quedó marcado como aplicado.",
+  cancelar: "El canje se canceló y los puntos regresaron al cliente.",
+};
+
 export function AccionesCanje({ canjeId, principal, puedeCancelar }: Props) {
   const router = useRouter();
-  const [confirmando, setConfirmando] = useState(false);
+  const { confirmar, avisar } = useDialogos();
   const [enCurso, setEnCurso] = useState<Accion | null>(null);
-  const [error, setError] = useState("");
 
   async function ejecutar(accion: Accion) {
     setEnCurso(accion);
-    setError("");
-    const respuesta = await fetch(`/api/canjes/${canjeId}/${accion}`, { method: "POST" });
-    if (!respuesta.ok) {
-      const cuerpo = await respuesta.json().catch(() => null);
-      setError(cuerpo?.error ?? "No se pudo completar la acción");
-    }
+    const resultado = await pedirJson(`/api/canjes/${canjeId}/${accion}`, "POST");
     setEnCurso(null);
-    setConfirmando(false);
+    if (resultado.ok) avisar({ tipo: "exito", titulo: "Listo", mensaje: EXITO[accion] });
+    else avisar({ tipo: "error", titulo: "No se pudo completar la acción", mensaje: resultado.error });
     router.refresh();
+  }
+
+  async function cancelar() {
+    const confirmado = await confirmar({
+      titulo: "¿Cancelar este canje?",
+      mensaje: "Se devolverán los puntos al cliente y el stock a la recompensa. Esta acción no se puede deshacer.",
+      textoConfirmar: "Cancelar canje",
+      textoCancelar: "Volver",
+      destructiva: true,
+    });
+    if (confirmado) await ejecutar("cancelar");
   }
 
   if (!principal && !puedeCancelar) return null;
 
   return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap justify-end gap-2">
-        {principal && !confirmando && (
-          <Boton tamano="sm" onClick={() => ejecutar(principal)} cargando={enCurso === principal} disabled={enCurso !== null}>
-            {TEXTO_PRINCIPAL[principal]}
-          </Boton>
-        )}
-        {puedeCancelar && !confirmando && (
-          <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(true)} disabled={enCurso !== null}>
-            Cancelar
-          </Boton>
-        )}
-        {confirmando && (
-          <>
-            <Boton variante="peligro" tamano="sm" onClick={() => ejecutar("cancelar")} cargando={enCurso === "cancelar"}>
-              Sí, cancelar canje
-            </Boton>
-            <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(false)} disabled={enCurso !== null}>
-              Volver
-            </Boton>
-          </>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="text-right text-xs text-peligro">
-          {error}
-        </p>
+    <div className="flex flex-wrap justify-end gap-2">
+      {principal && (
+        <Boton tamano="sm" onClick={() => ejecutar(principal)} cargando={enCurso === principal} disabled={enCurso !== null}>
+          {TEXTO_PRINCIPAL[principal]}
+        </Boton>
+      )}
+      {puedeCancelar && (
+        <Boton variante="secundario" tamano="sm" onClick={cancelar} cargando={enCurso === "cancelar"} disabled={enCurso !== null}>
+          Cancelar
+        </Boton>
       )}
     </div>
   );
