@@ -25,6 +25,8 @@ describe.skipIf(!URL_PRUEBAS)("canjes simultáneos", { timeout: 60_000 }, () => 
     await sql`delete from cupones where canje_id in (select id from canjes where cliente_id >= ${ID_BASE})`;
     await sql`delete from canjes where cliente_id >= ${ID_BASE}`;
     await sql`delete from movimientos_puntos where cliente_id >= ${ID_BASE}`;
+    await sql`delete from notificaciones where cliente_id >= ${ID_BASE}`;
+    await sql`delete from auditoria where actor like ${`cliente:${ID_BASE / 1_000_000}%`}`;
     await sql`delete from fidelizacion_clientes where cliente_id >= ${ID_BASE}`;
     await sql`delete from clientes where id >= ${ID_BASE}`;
     await sql`delete from recompensas where nombre like 'PRUEBA-CONCURRENCIA%'`;
