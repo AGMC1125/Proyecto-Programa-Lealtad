@@ -18,6 +18,13 @@ export async function sincronizarManualmente(actor: string): Promise<ResumenSinc
   }
 }
 
+// La corrida del cron no tiene usuario: queda registrada a nombre del sistema.
+export async function sincronizarProgramada(): Promise<ResumenSincronizacion> {
+  const resumen = await sincronizar();
+  await registrarAuditoria(obtenerSql(), "sistema", "sincronizacion_programada", `${resumen.clientes} clientes`);
+  return resumen;
+}
+
 export async function datosDeSincronizacion() {
   const sql = obtenerSql();
   const [corridas, resumen, inconsistencias] = await Promise.all([

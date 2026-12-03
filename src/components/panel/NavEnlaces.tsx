@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, Cake, Gift, KeyRound, LayoutDashboard, PackageCheck, RefreshCw, ShieldCheck, TriangleAlert, UserCog, Users } from "lucide-react";
+import { Award, Cake, Gift, KeyRound, LayoutDashboard, PackageCheck, RefreshCw, ScrollText, ShieldCheck, TriangleAlert, UserCog, Users } from "lucide-react";
 import type { EnlaceNavegacion } from "./navegacion";
 
 const ICONOS = {
@@ -16,6 +16,7 @@ const ICONOS = {
   roles: ShieldCheck,
   tokens: KeyRound,
   sincronizacion: RefreshCw,
+  auditoria: ScrollText,
 } satisfies Record<EnlaceNavegacion["icono"], typeof Award>;
 
 export function NavEnlaces({ enlaces, horizontal = false }: { enlaces: Omit<EnlaceNavegacion, "permiso">[]; horizontal?: boolean }) {

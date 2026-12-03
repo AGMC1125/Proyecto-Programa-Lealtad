@@ -3,7 +3,7 @@ import type { Permiso } from "@/lib/permisos";
 export interface EnlaceNavegacion {
   href: string;
   etiqueta: string;
-  icono: "resumen" | "clientes" | "riesgo" | "cumpleanos" | "canjes" | "recompensas" | "usuarios" | "roles" | "tokens" | "sincronizacion";
+  icono: "resumen" | "clientes" | "riesgo" | "cumpleanos" | "canjes" | "recompensas" | "usuarios" | "roles" | "tokens" | "sincronizacion" | "auditoria";
   permiso: Permiso;
 }
 
@@ -19,4 +19,5 @@ export const ENLACES: EnlaceNavegacion[] = [
   { href: "/roles", etiqueta: "Roles", icono: "roles", permiso: "gestionar_roles" },
   { href: "/tokens", etiqueta: "Tokens de API", icono: "tokens", permiso: "gestionar_tokens" },
   { href: "/sincronizacion", etiqueta: "Sincronización", icono: "sincronizacion", permiso: "ejecutar_sincronizacion" },
+  { href: "/auditoria", etiqueta: "Auditoría", icono: "auditoria", permiso: "gestionar_usuarios" },
 ];
