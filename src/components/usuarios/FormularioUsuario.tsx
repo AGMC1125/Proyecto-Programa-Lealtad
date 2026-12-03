@@ -5,18 +5,18 @@ import { useState, type FormEvent } from "react";
 import { Boton } from "@/components/ui/Boton";
 import { CampoSelect } from "@/components/ui/CampoSelect";
 import { CampoTexto } from "@/components/ui/CampoTexto";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
 import { pedirJson } from "@/lib/peticiones";
 
 export function FormularioUsuario({ roles }: { roles: { id: number; nombre: string }[] }) {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const { avisar } = useDialogos();
   const [cargando, setCargando] = useState(false);
 
   async function crear(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const formulario = evento.currentTarget;
     const datos = new FormData(formulario);
-    setError("");
     setCargando(true);
     const resultado = await pedirJson("/api/usuarios", "POST", {
       nombre: datos.get("nombre"),
@@ -25,7 +25,8 @@ export function FormularioUsuario({ roles }: { roles: { id: number; nombre: stri
       rolId: Number(datos.get("rolId")),
     });
     setCargando(false);
-    if (!resultado.ok) return setError(resultado.error);
+    if (!resultado.ok) return avisar({ tipo: "error", titulo: "No se pudo crear el usuario", mensaje: resultado.error });
+    avisar({ tipo: "exito", titulo: "Usuario creado" });
     formulario.reset();
     router.refresh();
   }
@@ -38,11 +39,6 @@ export function FormularioUsuario({ roles }: { roles: { id: number; nombre: stri
         <CampoTexto name="password" etiqueta="Contraseña (mínimo 8 caracteres)" type="password" autoComplete="new-password" required />
         <CampoSelect name="rolId" etiqueta="Rol" opciones={roles.map((r) => ({ valor: String(r.id), texto: r.nombre }))} />
       </div>
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-peligro">
-          {error}
-        </p>
-      )}
       <Boton type="submit" cargando={cargando}>
         Crear usuario
       </Boton>

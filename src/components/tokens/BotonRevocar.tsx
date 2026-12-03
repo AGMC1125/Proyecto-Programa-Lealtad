@@ -3,44 +3,35 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "@/components/ui/Boton";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
 import { pedirJson } from "@/lib/peticiones";
 
 export function BotonRevocar({ tokenId }: { tokenId: number }) {
   const router = useRouter();
-  const [confirmando, setConfirmando] = useState(false);
+  const { confirmar, avisar } = useDialogos();
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState("");
 
   async function revocar() {
+    const confirmado = await confirmar({
+      titulo: "¿Revocar este token?",
+      mensaje: "Las aplicaciones que lo usen dejarán de tener acceso a la API de inmediato. No se puede deshacer.",
+      textoConfirmar: "Revocar",
+      textoCancelar: "Cancelar",
+      destructiva: true,
+    });
+    if (!confirmado) return;
+
     setCargando(true);
     const resultado = await pedirJson(`/api/tokens/${tokenId}`, "DELETE");
     setCargando(false);
-    setConfirmando(false);
-    if (!resultado.ok) setError(resultado.error);
+    if (resultado.ok) avisar({ tipo: "exito", titulo: "Token revocado" });
+    else avisar({ tipo: "error", titulo: "No se pudo revocar el token", mensaje: resultado.error });
     router.refresh();
   }
 
   return (
-    <div className="space-y-1">
-      {confirmando ? (
-        <div className="flex justify-end gap-2">
-          <Boton variante="peligro" tamano="sm" onClick={revocar} cargando={cargando}>
-            Sí, revocar
-          </Boton>
-          <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(false)} disabled={cargando}>
-            Volver
-          </Boton>
-        </div>
-      ) : (
-        <Boton variante="secundario" tamano="sm" onClick={() => setConfirmando(true)}>
-          Revocar
-        </Boton>
-      )}
-      {error && (
-        <p role="alert" className="text-xs text-peligro">
-          {error}
-        </p>
-      )}
-    </div>
+    <Boton variante="secundario" tamano="sm" onClick={revocar} cargando={cargando}>
+      Revocar
+    </Boton>
   );
 }

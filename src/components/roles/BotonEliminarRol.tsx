@@ -3,37 +3,35 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "@/components/ui/Boton";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
 import { pedirJson } from "@/lib/peticiones";
 
-export function BotonEliminarRol({ rolId, alError }: { rolId: number; alError: (mensaje: string) => void }) {
+export function BotonEliminarRol({ rolId }: { rolId: number }) {
   const router = useRouter();
-  const [confirmando, setConfirmando] = useState(false);
+  const { confirmar, avisar } = useDialogos();
   const [cargando, setCargando] = useState(false);
 
   async function eliminar() {
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar este rol?",
+      mensaje: "El rol se borrará de forma permanente. Solo es posible porque no tiene usuarios asignados.",
+      textoConfirmar: "Eliminar",
+      textoCancelar: "Cancelar",
+      destructiva: true,
+    });
+    if (!confirmado) return;
+
     setCargando(true);
     const resultado = await pedirJson(`/api/roles/${rolId}`, "DELETE");
     setCargando(false);
-    setConfirmando(false);
-    if (resultado.ok) router.refresh();
-    else alError(resultado.error);
+    if (resultado.ok) avisar({ tipo: "exito", titulo: "Rol eliminado" });
+    else avisar({ tipo: "error", titulo: "No se pudo eliminar el rol", mensaje: resultado.error });
+    router.refresh();
   }
 
-  if (!confirmando) {
-    return (
-      <Boton type="button" variante="secundario" onClick={() => setConfirmando(true)}>
-        Eliminar rol
-      </Boton>
-    );
-  }
   return (
-    <div className="flex gap-2">
-      <Boton type="button" variante="peligro" onClick={eliminar} cargando={cargando}>
-        Sí, eliminar
-      </Boton>
-      <Boton type="button" variante="secundario" onClick={() => setConfirmando(false)} disabled={cargando}>
-        Volver
-      </Boton>
-    </div>
+    <Boton type="button" variante="secundario" onClick={eliminar} cargando={cargando}>
+      Eliminar rol
+    </Boton>
   );
 }
