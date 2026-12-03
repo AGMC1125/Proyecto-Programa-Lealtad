@@ -1,4 +1,5 @@
 import { motivoNoCancelable } from "@/domain/canje";
+import { mensajeCanjeCancelado, mensajeCanjeEntregado } from "@/domain/notificaciones";
 import { obtenerSql } from "@/infrastructure/db/conexion";
 import { registrarAuditoria } from "@/infrastructure/db/repositorios/auditoria";
 import {
@@ -12,6 +13,7 @@ import {
   marcarCanjeEntregado,
   marcarCuponUsado,
 } from "@/infrastructure/db/repositorios/canjes";
+import { crearNotificacion } from "@/infrastructure/db/repositorios/notificaciones";
 import { conflicto, noEncontrado } from "@/lib/errores";
 
 // Con clienteId (portal) solo se alcanzan canjes propios; sin él (panel) se alcanzan todos.
@@ -33,6 +35,8 @@ export async function cancelarCanje(canjeId: number, actor: string, clienteId?: 
     await bloquearRecompensa(tx, canje.recompensa_id);
     await ajustarStock(tx, canje.recompensa_id, 1);
     await insertarMovimiento(tx, { clienteId: canje.cliente_id, tipo: "devolucion", canjeId, puntos: canje.puntos });
+    // Si el propio cliente cancela, ya lo sabe; solo se avisa cuando cancela el equipo.
+    if (clienteId === undefined) await crearNotificacion(tx, canje.cliente_id, "canje_cancelado", mensajeCanjeCancelado(canje.recompensa, canje.puntos));
     await registrarAuditoria(tx, actor, "canje_cancelado", `canje ${canjeId}`);
   });
 }
@@ -45,6 +49,7 @@ export async function entregarCanje(canjeId: number, actor: string): Promise<voi
     if (canje.estado !== "pendiente") throw conflicto("Solo se pueden entregar canjes pendientes");
 
     await marcarCanjeEntregado(tx, canjeId);
+    await crearNotificacion(tx, canje.cliente_id, "canje_entregado", mensajeCanjeEntregado(canje.recompensa, false));
     await registrarAuditoria(tx, actor, "canje_entregado", `canje ${canjeId}`);
   });
 }
@@ -59,6 +64,7 @@ export async function aplicarCupon(canjeId: number, actor: string): Promise<void
 
     await marcarCuponUsado(tx, canjeId);
     await marcarCanjeEntregado(tx, canjeId);
+    await crearNotificacion(tx, canje.cliente_id, "canje_entregado", mensajeCanjeEntregado(canje.recompensa, true));
     await registrarAuditoria(tx, actor, "cupon_aplicado", `canje ${canjeId}`);
   });
 }

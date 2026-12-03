@@ -3,6 +3,7 @@ import type { Ejecutor } from "../conexion";
 
 export interface RecompensaFila {
   id: number;
+  nombre: string;
   tipo: "producto" | "descuento";
   puntos: number;
   stock: number | null;
@@ -16,6 +17,7 @@ export interface CanjeFila {
   id: number;
   cliente_id: number;
   recompensa_id: number;
+  recompensa: string;
   puntos: number;
   estado: "pendiente" | "entregado" | "cancelado";
   cupon_id: number | null;
@@ -31,7 +33,7 @@ export async function bloquearCliente(sql: Ejecutor, clienteId: number): Promise
 
 export async function bloquearRecompensa(sql: Ejecutor, id: number): Promise<RecompensaFila | null> {
   const [fila] = await sql<RecompensaFila[]>`
-    select id, tipo, puntos, stock, nivel_minimo, limite_por_cliente, activo, vigencia_dias
+    select id, nombre, tipo, puntos, stock, nivel_minimo, limite_por_cliente, activo, vigencia_dias
     from recompensas where id = ${id} for update`;
   return fila ?? null;
 }
@@ -85,9 +87,11 @@ export async function buscarCanje(sql: Ejecutor, id: number): Promise<{ cliente_
 
 export async function bloquearCanje(sql: Ejecutor, id: number): Promise<CanjeFila | null> {
   const [fila] = await sql<CanjeFila[]>`
-    select c.id, c.cliente_id, c.recompensa_id, c.puntos, c.estado,
+    select c.id, c.cliente_id, c.recompensa_id, r.nombre as recompensa, c.puntos, c.estado,
            cu.id as cupon_id, cu.estado as cupon_estado, cu.vence_en as cupon_vence_en
-    from canjes c left join cupones cu on cu.canje_id = c.id
+    from canjes c
+    join recompensas r on r.id = c.recompensa_id
+    left join cupones cu on cu.canje_id = c.id
     where c.id = ${id} for update of c`;
   return fila ?? null;
 }

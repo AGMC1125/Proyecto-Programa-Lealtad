@@ -1,4 +1,5 @@
 import { motivoDeRechazo } from "@/domain/canje";
+import { mensajeCanjeRegistrado } from "@/domain/notificaciones";
 import { obtenerSql } from "@/infrastructure/db/conexion";
 import {
   ajustarStock,
@@ -11,6 +12,8 @@ import {
   nivelDelCliente,
   saldoDePuntos,
 } from "@/infrastructure/db/repositorios/canjes";
+import { registrarAuditoria } from "@/infrastructure/db/repositorios/auditoria";
+import { crearNotificacion } from "@/infrastructure/db/repositorios/notificaciones";
 import { crearCodigoCupon } from "@/lib/codigoCupon";
 import { conflicto, noEncontrado } from "@/lib/errores";
 
@@ -49,10 +52,14 @@ export function canjearRecompensa(clienteId: number, recompensaId: number): Prom
     await ajustarStock(tx, recompensaId, -1);
     await insertarMovimiento(tx, { clienteId, tipo: "canje", canjeId, puntos: -recompensa.puntos });
 
-    if (recompensa.tipo === "producto") return { canjeId, cuponCodigo: null };
-    if (recompensa.vigencia_dias === null) throw conflicto("La recompensa de descuento no tiene vigencia configurada");
-    const codigo = crearCodigoCupon();
-    await insertarCupon(tx, canjeId, codigo, new Date(Date.now() + recompensa.vigencia_dias * MS_POR_DIA));
-    return { canjeId, cuponCodigo: codigo };
+    let cuponCodigo: string | null = null;
+    if (recompensa.tipo === "descuento") {
+      if (recompensa.vigencia_dias === null) throw conflicto("La recompensa de descuento no tiene vigencia configurada");
+      cuponCodigo = crearCodigoCupon();
+      await insertarCupon(tx, canjeId, cuponCodigo, new Date(Date.now() + recompensa.vigencia_dias * MS_POR_DIA));
+    }
+    await crearNotificacion(tx, clienteId, "canje_registrado", mensajeCanjeRegistrado(recompensa.nombre, cuponCodigo));
+    await registrarAuditoria(tx, `cliente:${clienteId}`, "canje_registrado", `canje ${canjeId}`);
+    return { canjeId, cuponCodigo };
   });
 }
