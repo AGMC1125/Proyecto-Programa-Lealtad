@@ -14,10 +14,10 @@ function mensajeDeError(estado: number, mensajeDelServidor: unknown): string {
   return typeof mensajeDelServidor === "string" && mensajeDelServidor ? mensajeDelServidor : ERROR_GENERICO;
 }
 
-async function pedir<T>(url: string, opciones: RequestInit): Promise<Resultado<T>> {
+async function pedir<T>(url: string, opciones: RequestInit, esperaMs = ESPERA_MAXIMA_MS): Promise<Resultado<T>> {
   let respuesta: Response;
   try {
-    respuesta = await fetch(url, { ...opciones, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) });
+    respuesta = await fetch(url, { ...opciones, signal: AbortSignal.timeout(esperaMs) });
   } catch (error) {
     const agotado = error instanceof DOMException && error.name === "TimeoutError";
     return { ok: false, estado: 0, error: agotado ? SIN_RESPUESTA : SIN_CONEXION };
@@ -27,13 +27,19 @@ async function pedir<T>(url: string, opciones: RequestInit): Promise<Resultado<T
   return { ok: false, estado: respuesta.status, error: mensajeDeError(respuesta.status, datos?.error) };
 }
 
-// Envía JSON a una ruta de la API y devuelve el resultado o un mensaje de error explicado para el usuario.
-export function pedirJson<T = unknown>(url: string, metodo: "POST" | "PUT" | "PATCH" | "DELETE", cuerpo?: unknown): Promise<Resultado<T>> {
-  return pedir<T>(url, {
+// esperaMs solo se sube en acciones largas, como la sincronización completa.
+export function pedirJson<T = unknown>(
+  url: string,
+  metodo: "POST" | "PUT" | "PATCH" | "DELETE",
+  cuerpo?: unknown,
+  esperaMs?: number,
+): Promise<Resultado<T>> {
+  const opciones = {
     method: metodo,
     headers: cuerpo === undefined ? undefined : { "Content-Type": "application/json" },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
-  });
+  };
+  return pedir<T>(url, opciones, esperaMs);
 }
 
 export function pedirFormulario<T = unknown>(url: string, datos: FormData): Promise<Resultado<T>> {
