@@ -8,6 +8,9 @@ import { useDialogos } from "@/components/ui/dialogos/useDialogos";
 import { formatoNumero } from "@/lib/formato";
 import { pedirJson } from "@/lib/peticiones";
 
+// La sincronización completa tarda cerca de 30 s; el límite normal de 25 s la cortaría.
+const ESPERA_SINCRONIZACION_MS = 120_000;
+
 interface Resumen {
   clientes: number;
   pedidos: number;
@@ -22,7 +25,7 @@ export function BotonSincronizar() {
 
   async function sincronizar() {
     setCargando(true);
-    const resultado = await pedirJson<Resumen>("/api/sincronizaciones", "POST");
+    const resultado = await pedirJson<Resumen>("/api/sincronizaciones", "POST", undefined, ESPERA_SINCRONIZACION_MS);
     setCargando(false);
     if (resultado.ok) {
       const r = resultado.datos;

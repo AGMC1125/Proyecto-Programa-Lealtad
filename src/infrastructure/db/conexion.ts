@@ -13,6 +13,8 @@ export function obtenerSql(): Sql {
       prepare: false,
       max: 3,
       idle_timeout: 20,
+      // Si el pooler no responde, falla en 10 s en lugar de quedarse esperando.
+      connect_timeout: 10,
       // El pooler de Supabase se cuelga si se encolan consultas en una misma conexión: una a la vez por conexión.
       max_pipeline: 1,
       // Los id bigint llegan como número y no como texto.

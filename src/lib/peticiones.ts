@@ -3,6 +3,9 @@ export type Resultado<T> = { ok: true; datos: T } | { ok: false; error: string; 
 const SIN_CONEXION = "No se pudo conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo.";
 const ERROR_DEL_SERVIDOR = "Ocurrió un error inesperado en el servidor. Inténtalo de nuevo en unos minutos; si continúa, avisa al administrador.";
 const ERROR_GENERICO = "No se pudo completar la acción. Inténtalo de nuevo.";
+const SIN_RESPUESTA = "El servidor tardó demasiado en responder. Inténtalo de nuevo.";
+// Tiempo máximo de espera: sin él, una consulta colgada deja el botón cargando para siempre.
+const ESPERA_MAXIMA_MS = 25_000;
 
 // Los errores esperados (4xx) traen su explicación desde el servidor; los fallos internos no se muestran tal cual.
 // El 502 (falla de una fuente externa) también llega ya explicado.
@@ -14,9 +17,10 @@ function mensajeDeError(estado: number, mensajeDelServidor: unknown): string {
 async function pedir<T>(url: string, opciones: RequestInit): Promise<Resultado<T>> {
   let respuesta: Response;
   try {
-    respuesta = await fetch(url, opciones);
-  } catch {
-    return { ok: false, estado: 0, error: SIN_CONEXION };
+    respuesta = await fetch(url, { ...opciones, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) });
+  } catch (error) {
+    const agotado = error instanceof DOMException && error.name === "TimeoutError";
+    return { ok: false, estado: 0, error: agotado ? SIN_RESPUESTA : SIN_CONEXION };
   }
   const datos = await respuesta.json().catch(() => null);
   if (respuesta.ok) return { ok: true, datos: datos as T };

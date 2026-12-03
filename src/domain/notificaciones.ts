@@ -15,5 +15,6 @@ export const mensajeCanjeCancelado = (recompensa: string, puntos: number) =>
   `Cancelamos tu canje de «${recompensa}» y te devolvimos ${puntos} puntos.`;
 
 // El texto incluye el código: así se reconoce que ese cupón ya fue avisado y no se repite en cada sincronización.
+// Sin punto final: la fecha formateada ya termina en "p.m." o "a.m.".
 export const mensajeCuponPorVencer = (codigo: string, recompensa: string, vence: string) =>
-  `Tu cupón ${codigo} de «${recompensa}» vence el ${vence}.`;
+  `Tu cupón ${codigo} de «${recompensa}» vence el ${vence}`;
