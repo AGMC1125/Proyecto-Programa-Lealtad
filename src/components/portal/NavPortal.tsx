@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gift, House, Ticket } from "lucide-react";
+import { Bell, Gift, House, Ticket } from "lucide-react";
 
 const ENLACES = [
   { href: "/portal", etiqueta: "Inicio", icono: House },
   { href: "/portal/catalogo", etiqueta: "Catálogo", icono: Gift },
   { href: "/portal/canjes", etiqueta: "Mis canjes", icono: Ticket },
+  { href: "/portal/avisos", etiqueta: "Avisos", icono: Bell },
 ];
 
-export function NavPortal() {
+export function NavPortal({ avisosSinLeer }: { avisosSinLeer: number }) {
   const ruta = usePathname();
   return (
     <nav aria-label="Portal" className="flex gap-1">
@@ -27,6 +28,11 @@ export function NavPortal() {
           >
             <Icono className="size-[18px]" aria-hidden />
             <span className="hidden sm:inline">{etiqueta}</span>
+            {href === "/portal/avisos" && avisosSinLeer > 0 && (
+              <span className="min-w-5 rounded-full bg-peligro px-1.5 text-center text-xs font-semibold leading-5 text-white" aria-label={`${avisosSinLeer} sin leer`}>
+                {avisosSinLeer}
+              </span>
+            )}
           </Link>
         );
       })}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cantidadSinLeer } from "@/application/portal/avisosPortal";
 import { Logo } from "@/components/ui/Logo";
 import { requerirCliente } from "@/lib/paginasCliente";
 import { MenuCliente } from "./MenuCliente";
@@ -6,6 +7,7 @@ import { NavPortal } from "./NavPortal";
 
 export async function MarcoPortal({ children }: { children: ReactNode }) {
   const cliente = await requerirCliente();
+  const avisosSinLeer = await cantidadSinLeer(cliente.clienteId);
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-borde bg-superficie/90 backdrop-blur">
@@ -13,7 +15,7 @@ export async function MarcoPortal({ children }: { children: ReactNode }) {
           <div className="hidden md:block">
             <Logo />
           </div>
-          <NavPortal />
+          <NavPortal avisosSinLeer={avisosSinLeer} />
           <MenuCliente nombre={cliente.nombre} />
         </div>
       </header>
