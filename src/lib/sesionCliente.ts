@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { obtenerSql } from "@/infrastructure/db/conexion";
 import { buscarSesionDeCliente } from "@/infrastructure/db/repositorios/sesionesCliente";
-import { noAutenticado, sinPermiso } from "./errores";
+import { ErrorHttp, noAutenticado } from "./errores";
 import { hashToken } from "./seguridad";
 
 // Cookie distinta a la del panel: una sesión de cliente nunca sirve para entrar al panel interno.
@@ -55,6 +55,6 @@ export async function exigirCliente(): Promise<ClienteActual> {
 // Mientras la contraseña sea temporal, el cliente solo puede cambiarla.
 export async function exigirClienteActivo(): Promise<ClienteActual> {
   const cliente = await exigirCliente();
-  if (cliente.debeCambiarPassword) throw sinPermiso();
+  if (cliente.debeCambiarPassword) throw new ErrorHttp(403, "Debes cambiar tu contraseña temporal antes de continuar");
   return cliente;
 }

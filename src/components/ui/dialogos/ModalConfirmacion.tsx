@@ -20,7 +20,8 @@ export function ModalConfirmacion({ opciones, alResponder }: Props) {
         titulo={titulo}
         mensaje={mensaje}
         acciones={[
-          { texto: textoCancelar, alPulsar: () => alResponder(false) },
+          // Si la acción no se puede deshacer, Enter no debe confirmarla por accidente.
+          { texto: textoCancelar, alPulsar: () => alResponder(false), autofoco: destructiva },
           { texto: textoConfirmar, alPulsar: () => alResponder(true), estilo: destructiva ? "destructiva" : "predeterminada" },
         ]}
       />
