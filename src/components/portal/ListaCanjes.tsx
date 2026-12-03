@@ -1,24 +1,10 @@
 import { Ticket } from "lucide-react";
 import { EstadoVacio } from "@/components/ui/EstadoVacio";
+import { ESTADOS_CANJE, ESTADOS_CUPON, sePuedeCancelar } from "@/components/ui/estadosCanje";
 import { Insignia } from "@/components/ui/Insignia";
 import { Tarjeta } from "@/components/ui/Tarjeta";
 import { formatoFechaHora, formatoNumero } from "@/lib/formato";
 import { BotonCancelarCanje } from "./BotonCancelarCanje";
-
-type Tono = "neutro" | "marca" | "exito" | "aviso" | "peligro";
-
-const ESTADOS_CANJE: Record<string, { texto: string; tono: Tono }> = {
-  pendiente: { texto: "Pendiente", tono: "aviso" },
-  entregado: { texto: "Entregado", tono: "exito" },
-  cancelado: { texto: "Cancelado", tono: "neutro" },
-};
-
-const ESTADOS_CUPON: Record<string, { texto: string; tono: Tono }> = {
-  vigente: { texto: "Vigente", tono: "exito" },
-  usado: { texto: "Usado", tono: "neutro" },
-  vencido: { texto: "Vencido", tono: "peligro" },
-  cancelado: { texto: "Cancelado", tono: "neutro" },
-};
 
 export interface CanjeVista {
   id: number;
@@ -30,9 +16,6 @@ export interface CanjeVista {
   cupon_estado: string | null;
   cupon_vence_en: Date | null;
 }
-
-// Solo se puede cancelar mientras esté pendiente y, si tiene cupón, mientras siga vigente.
-const sePuedeCancelar = (c: CanjeVista) => c.estado === "pendiente" && (c.cupon_estado === null || c.cupon_estado === "vigente");
 
 export function ListaCanjes({ canjes }: { canjes: CanjeVista[] }) {
   if (canjes.length === 0) {
