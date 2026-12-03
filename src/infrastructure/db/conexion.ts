@@ -13,6 +13,8 @@ export function obtenerSql(): Sql {
       prepare: false,
       max: 3,
       idle_timeout: 20,
+      // El pooler de Supabase se cuelga si se encolan consultas en una misma conexión: una a la vez por conexión.
+      max_pipeline: 1,
       // Los id bigint llegan como número y no como texto.
       types: { bigint: { to: 20, from: [20], serialize: (valor: number) => String(valor), parse: (valor: string) => Number(valor) } },
     });
