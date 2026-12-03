@@ -46,9 +46,9 @@ export function FormularioToken() {
         </Boton>
       </form>
       {token && (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-          <p className="font-medium text-amber-900">Copia el token ahora. No se volverá a mostrar.</p>
-          <p className="mt-2 break-all font-mono text-amber-900">{token}</p>
+        <div role="status" className="rounded-xl border border-aviso/40 bg-aviso-fondo p-4 text-sm">
+          <p className="font-medium text-texto">Copia el token ahora. No se volverá a mostrar.</p>
+          <p className="mt-2 break-all font-mono text-texto">{token}</p>
           <Boton variante="secundario" tamano="sm" className="mt-3" onClick={() => copiar(token)}>
             Copiar
           </Boton>

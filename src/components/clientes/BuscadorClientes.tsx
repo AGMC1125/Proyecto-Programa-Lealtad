@@ -12,7 +12,7 @@ export function BuscadorClientes({ valor }: { valor: string }) {
           defaultValue={valor}
           placeholder="Buscar por nombre, correo o número de cliente"
           aria-label="Buscar cliente"
-          className="h-10 w-full rounded-lg border border-borde bg-superficie pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-marca-500 focus:outline-none focus:ring-2 focus:ring-marca-200"
+          className="h-10 w-full rounded-lg border border-borde bg-superficie pl-9 pr-3 text-sm placeholder:text-texto-suave/60 focus:border-marca-500 focus:outline-none focus:ring-2 focus:ring-marca-200"
         />
       </div>
       <Boton type="submit">Buscar</Boton>

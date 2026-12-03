@@ -10,7 +10,7 @@ import type { OpcionesAviso, TipoAviso } from "./useDialogos";
 const SEGUNDOS: Record<TipoAviso, number> = { exito: 3, info: 4, error: 8 };
 
 const ICONOS = {
-  exito: <CircleCheck className="size-8 text-green-600" aria-hidden />,
+  exito: <CircleCheck className="size-8 text-exito" aria-hidden />,
   error: <CircleAlert className="size-8 text-ios-rojo" aria-hidden />,
   info: <Info className="size-8 text-ios-azul" aria-hidden />,
 };

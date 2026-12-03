@@ -46,7 +46,7 @@ export function FormularioCambioPassword() {
       <CampoTexto name="nueva" etiqueta="Nueva contraseña" type="password" autoComplete="new-password" required />
       <CampoTexto name="confirmar" etiqueta="Confirmar nueva contraseña" type="password" autoComplete="new-password" required />
       <p className="text-xs text-texto-suave">Mínimo 10 caracteres, con letras y números.</p>
-      <p role="alert" aria-live="polite" className={`rounded-lg bg-red-50 px-3 py-2 text-sm text-peligro ${error ? "" : "hidden"}`}>
+      <p role="alert" aria-live="polite" className={`rounded-lg bg-peligro-fondo px-3 py-2 text-sm text-peligro ${error ? "" : "hidden"}`}>
         {error}
       </p>
       <Boton type="submit" tamano="lg" className="w-full" cargando={cargando}>

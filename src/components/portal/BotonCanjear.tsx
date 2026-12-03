@@ -47,7 +47,7 @@ export function BotonCanjear({ recompensaId, puntos, motivoNoDisponible }: Props
 
   if (listo) {
     return (
-      <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-exito">
+      <p role="status" className="rounded-lg bg-exito-fondo px-3 py-2 text-sm text-exito">
         ¡Canje realizado! {codigo ? <>Tu cupón: <strong className="font-mono">{codigo}</strong></> : "Revisa «Mis canjes»."}
       </p>
     );

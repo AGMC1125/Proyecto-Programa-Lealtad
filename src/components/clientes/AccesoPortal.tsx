@@ -56,12 +56,12 @@ export function AccesoPortal({ clienteId, estado }: Props) {
           </Boton>
         </div>
         {temporal && (
-          <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-            <p className="font-medium text-amber-900">Entrega estos datos al cliente. La contraseña no se volverá a mostrar.</p>
-            <p className="mt-2 text-amber-900">
+          <div role="status" className="rounded-xl border border-aviso/40 bg-aviso-fondo p-4 text-sm">
+            <p className="font-medium text-texto">Entrega estos datos al cliente. La contraseña no se volverá a mostrar.</p>
+            <p className="mt-2 text-texto">
               Correo: <strong>{temporal.correo}</strong>
             </p>
-            <p className="text-amber-900">
+            <p className="text-texto">
               Contraseña temporal: <strong className="font-mono text-base">{temporal.password}</strong>
             </p>
           </div>

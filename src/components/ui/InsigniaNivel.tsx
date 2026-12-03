@@ -1,7 +1,7 @@
 const ESTILOS: Record<string, { fondo: string; punto: string }> = {
-  Bronce: { fondo: "bg-orange-50 text-orange-800", punto: "bg-orange-500" },
-  Plata: { fondo: "bg-slate-100 text-slate-700", punto: "bg-slate-400" },
-  Oro: { fondo: "bg-amber-50 text-amber-800", punto: "bg-amber-500" },
+  Bronce: { fondo: "bg-nivel-bronce-fondo text-nivel-bronce", punto: "bg-nivel-bronce" },
+  Plata: { fondo: "bg-nivel-plata-fondo text-nivel-plata", punto: "bg-nivel-plata" },
+  Oro: { fondo: "bg-nivel-oro-fondo text-nivel-oro", punto: "bg-nivel-oro" },
 };
 
 export function InsigniaNivel({ nivel }: { nivel: string }) {
@@ -14,4 +14,4 @@ export function InsigniaNivel({ nivel }: { nivel: string }) {
   );
 }
 
-export const COLORES_NIVEL: Record<string, string> = { Bronce: "bg-orange-400", Plata: "bg-slate-400", Oro: "bg-amber-400" };
+export const COLORES_NIVEL: Record<string, string> = { Bronce: "bg-nivel-bronce", Plata: "bg-nivel-plata", Oro: "bg-nivel-oro" };

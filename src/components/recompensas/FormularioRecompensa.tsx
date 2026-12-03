@@ -96,7 +96,7 @@ export function FormularioRecompensa({ inicial, id }: { inicial: ValoresRecompen
         <input type="checkbox" name="activo" defaultChecked={inicial.activo} className="size-4 rounded border-borde accent-marca-600" />
         Activa (visible en el catálogo del portal)
       </label>
-      <p role="alert" aria-live="polite" className={`rounded-lg bg-red-50 px-3 py-2 text-sm text-peligro ${error ? "" : "hidden"}`}>{error}</p>
+      <p role="alert" aria-live="polite" className={`rounded-lg bg-peligro-fondo px-3 py-2 text-sm text-peligro ${error ? "" : "hidden"}`}>{error}</p>
       <div className="flex gap-3">
         <Boton type="submit" cargando={cargando}>{id ? "Guardar cambios" : "Crear recompensa"}</Boton>
         <Boton type="button" variante="secundario" onClick={() => router.push("/recompensas")}>Cancelar</Boton>

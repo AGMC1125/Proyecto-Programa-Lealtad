@@ -17,7 +17,7 @@ export function ListaAvisos({ avisos }: { avisos: FilaNotificacion[] }) {
       {avisos.map((a) => (
         <li key={a.id}>
           <Tarjeta className={`flex items-start gap-3 p-4 ${a.leida ? "" : "border-marca-200 bg-marca-50/40"}`}>
-            <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.leida ? "bg-slate-300" : "bg-marca-600"}`} aria-label={a.leida ? "Leído" : "Sin leer"} />
+            <span className={`mt-1.5 size-2 shrink-0 rounded-full ${a.leida ? "bg-texto-suave/40" : "bg-marca-600"}`} aria-label={a.leida ? "Leído" : "Sin leer"} />
             <div>
               <p className="text-sm text-texto">{a.mensaje}</p>
               <p className="mt-1 text-xs text-texto-suave">{formatoFechaHora(a.creada_en)}</p>
