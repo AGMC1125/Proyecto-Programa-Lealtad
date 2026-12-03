@@ -4,8 +4,9 @@ import { Loader2 } from "lucide-react";
 const VARIANTES = {
   primario: "bg-marca-600 text-white shadow-sm hover:bg-marca-700",
   secundario: "border border-borde bg-superficie text-texto hover:bg-fondo",
-  peligro: "bg-peligro text-white hover:bg-red-700",
+  peligro: "bg-peligro text-white hover:brightness-110",
   fantasma: "text-texto-suave hover:bg-marca-50 hover:text-marca-700",
+  oro: "bg-oro-400 text-marca-900 shadow-sm hover:bg-oro-300",
 };
 
 const TAMANOS = { sm: "h-8 px-3 text-xs", md: "h-10 px-4 text-sm", lg: "h-11 px-5 text-sm" };

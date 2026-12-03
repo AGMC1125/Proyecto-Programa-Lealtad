@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cantidadSinLeer } from "@/application/portal/avisosPortal";
+import { BotonTema } from "@/components/ui/BotonTema";
 import { Logo } from "@/components/ui/Logo";
 import { requerirCliente } from "@/lib/paginasCliente";
 import { MenuCliente } from "./MenuCliente";
@@ -16,7 +17,10 @@ export async function MarcoPortal({ children }: { children: ReactNode }) {
             <Logo />
           </div>
           <NavPortal avisosSinLeer={avisosSinLeer} />
-          <MenuCliente nombre={cliente.nombre} />
+          <div className="flex items-center gap-2">
+            <BotonTema className="text-texto-suave hover:bg-marca-50" />
+            <MenuCliente nombre={cliente.nombre} />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BotonTema } from "@/components/ui/BotonTema";
 import { Logo } from "@/components/ui/Logo";
 import { requerirUsuario } from "@/lib/paginas";
 import { MenuUsuario } from "./MenuUsuario";
@@ -26,7 +27,8 @@ export async function MarcoPanel({ children }: { children: ReactNode }) {
             <div className="lg:hidden">
               <Logo />
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2">
+              <BotonTema className="text-texto-suave hover:bg-marca-50" />
               <MenuUsuario nombre={usuario.nombre} rol={usuario.rol} />
             </div>
           </div>
