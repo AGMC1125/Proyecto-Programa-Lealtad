@@ -5,6 +5,9 @@ import { useState, type FormEvent } from "react";
 import { Boton } from "@/components/ui/Boton";
 import { CampoSelect } from "@/components/ui/CampoSelect";
 import { CampoTexto } from "@/components/ui/CampoTexto";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { motivoRecompensaInvalida } from "@/domain/recompensa";
+import { pedirJson } from "@/lib/peticiones";
 import { CamposDescuento } from "./CamposDescuento";
 import { SubidaFoto } from "./SubidaFoto";
 
@@ -34,6 +37,7 @@ const numero = (valor: FormDataEntryValue | null) => (valor === null || valor ==
 
 export function FormularioRecompensa({ inicial, id }: { inicial: ValoresRecompensa; id?: number }) {
   const router = useRouter();
+  const { avisar } = useDialogos();
   const [tipo, setTipo] = useState(inicial.tipo);
   const [fotoUrl, setFotoUrl] = useState(inicial.fotoUrl);
   const [error, setError] = useState("");
@@ -42,25 +46,28 @@ export function FormularioRecompensa({ inicial, id }: { inicial: ValoresRecompen
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const f = new FormData(evento.currentTarget);
+    const datos = {
+      tipo, fotoUrl, nombre: String(f.get("nombre") ?? "").trim(), descripcion: f.get("descripcion") || null, puntos: numero(f.get("puntos")),
+      stock: numero(f.get("stock")), nivelMinimo: f.get("nivelMinimo"), limitePorCliente: numero(f.get("limitePorCliente")),
+      activo: f.get("activo") === "on", descuentoTipo: tipo === "descuento" ? f.get("descuentoTipo") : null,
+      descuentoValor: numero(f.get("descuentoValor")), compraMinima: numero(f.get("compraMinima")), vigenciaDias: numero(f.get("vigenciaDias")),
+    };
+    const errorLocal =
+      (datos.nombre.length < 2 && "Escribe el nombre de la recompensa (mínimo 2 caracteres)") ||
+      (!datos.puntos && "Indica cuántos puntos cuesta la recompensa (un número mayor a 0)") ||
+      motivoRecompensaInvalida({ ...datos, descuentoTipo: datos.descuentoTipo as "porcentaje" | "monto_fijo" | null });
+    if (errorLocal) return setError(errorLocal);
+
     setError("");
     setCargando(true);
-    const respuesta = await fetch(id ? `/api/recompensas/${id}` : "/api/recompensas", {
-      method: id ? "PUT" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        tipo, fotoUrl, nombre: f.get("nombre"), descripcion: f.get("descripcion") || null, puntos: numero(f.get("puntos")),
-        stock: numero(f.get("stock")), nivelMinimo: f.get("nivelMinimo"), limitePorCliente: numero(f.get("limitePorCliente")),
-        activo: f.get("activo") === "on", descuentoTipo: tipo === "descuento" ? f.get("descuentoTipo") : null,
-        descuentoValor: numero(f.get("descuentoValor")), compraMinima: numero(f.get("compraMinima")), vigenciaDias: numero(f.get("vigenciaDias")),
-      }),
-    });
-    if (respuesta.ok) {
+    const resultado = await pedirJson(id ? `/api/recompensas/${id}` : "/api/recompensas", id ? "PUT" : "POST", datos);
+    if (resultado.ok) {
+      avisar({ tipo: "exito", titulo: id ? "Cambios guardados" : "Recompensa creada" });
       router.replace("/recompensas");
       router.refresh();
       return;
     }
-    const cuerpo = await respuesta.json().catch(() => null);
-    setError(cuerpo?.error ?? "No se pudo guardar la recompensa");
+    avisar({ tipo: "error", titulo: "No se pudo guardar la recompensa", mensaje: resultado.error });
     setCargando(false);
   }
 

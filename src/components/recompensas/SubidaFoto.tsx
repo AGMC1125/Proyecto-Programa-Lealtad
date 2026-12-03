@@ -2,6 +2,8 @@
 
 import { useState, type ChangeEvent } from "react";
 import { ImagePlus } from "lucide-react";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { pedirFormulario } from "@/lib/peticiones";
 
 interface Props {
   url: string | null;
@@ -10,20 +12,18 @@ interface Props {
 
 export function SubidaFoto({ url, alCambiar }: Props) {
   const [subiendo, setSubiendo] = useState(false);
-  const [error, setError] = useState("");
+  const { avisar } = useDialogos();
 
   async function subir(evento: ChangeEvent<HTMLInputElement>) {
     const archivo = evento.target.files?.[0];
     if (!archivo) return;
     setSubiendo(true);
-    setError("");
     const datos = new FormData();
     datos.set("foto", archivo);
-    const respuesta = await fetch("/api/recompensas/foto", { method: "POST", body: datos });
-    const cuerpo = await respuesta.json().catch(() => null);
+    const resultado = await pedirFormulario<{ url: string }>("/api/recompensas/foto", datos);
     setSubiendo(false);
-    if (respuesta.ok) alCambiar(cuerpo.url);
-    else setError(cuerpo?.error ?? "No se pudo subir la foto");
+    if (resultado.ok) alCambiar(resultado.datos.url);
+    else avisar({ tipo: "error", titulo: "No se pudo subir la foto", mensaje: resultado.error });
   }
 
   return (
@@ -41,11 +41,6 @@ export function SubidaFoto({ url, alCambiar }: Props) {
         )}
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={subir} />
       </label>
-      {error && (
-        <p role="alert" className="mt-1 text-xs text-peligro">
-          {error}
-        </p>
-      )}
     </div>
   );
 }

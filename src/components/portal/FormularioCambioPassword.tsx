@@ -4,35 +4,39 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Boton } from "@/components/ui/Boton";
 import { CampoTexto } from "@/components/ui/CampoTexto";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { motivoPasswordInvalida } from "@/domain/password";
+import { pedirJson } from "@/lib/peticiones";
 
 export function FormularioCambioPassword() {
   const router = useRouter();
+  const { avisar } = useDialogos();
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    if (datos.get("nueva") !== datos.get("confirmar")) {
-      setError("La confirmación no coincide con la nueva contraseña");
+    const actual = String(datos.get("actual") ?? "");
+    const nueva = String(datos.get("nueva") ?? "");
+    const errorLocal = !actual
+      ? "Escribe la contraseña temporal que te entregaron"
+      : (motivoPasswordInvalida(nueva, actual) ?? (nueva !== datos.get("confirmar") ? "La confirmación no coincide con la nueva contraseña" : null));
+    if (errorLocal) {
+      setError(errorLocal);
       return;
     }
     setError("");
     setCargando(true);
 
-    const respuesta = await fetch("/api/portal/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actual: datos.get("actual"), nueva: datos.get("nueva") }),
-    });
-
-    if (respuesta.ok) {
+    const resultado = await pedirJson("/api/portal/password", "POST", { actual, nueva });
+    if (resultado.ok) {
+      avisar({ tipo: "exito", titulo: "Contraseña actualizada", mensaje: "Ya puedes usar tu cuenta del portal." });
       router.replace("/portal");
       router.refresh();
       return;
     }
-    const cuerpo = await respuesta.json().catch(() => null);
-    setError(cuerpo?.error ?? "No se pudo cambiar la contraseña. Intenta de nuevo.");
+    avisar({ tipo: "error", titulo: "No se pudo cambiar la contraseña", mensaje: resultado.error });
     setCargando(false);
   }
 

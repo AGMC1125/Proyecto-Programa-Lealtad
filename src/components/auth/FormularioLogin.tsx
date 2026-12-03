@@ -5,44 +5,56 @@ import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Boton } from "@/components/ui/Boton";
 import { CampoTexto } from "@/components/ui/CampoTexto";
+import { useDialogos } from "@/components/ui/dialogos/useDialogos";
+import { pedirJson } from "@/lib/peticiones";
+
+const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validar(correo: string, password: string) {
+  const errores: { correo?: string; password?: string } = {};
+  if (!correo) errores.correo = "Escribe tu correo electrónico";
+  else if (!FORMATO_CORREO.test(correo)) errores.correo = "El correo no tiene un formato válido (por ejemplo: nombre@empresa.com)";
+  if (!password) errores.password = "Escribe tu contraseña";
+  return errores;
+}
 
 export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/login" }: { destino?: string; endpoint?: string }) {
   const router = useRouter();
+  const { avisar } = useDialogos();
   const [verPassword, setVerPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [errores, setErrores] = useState<{ correo?: string; password?: string }>({});
   const [cargando, setCargando] = useState(false);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    setError("");
+    const correo = String(datos.get("correo") ?? "").trim();
+    const password = String(datos.get("password") ?? "");
+
+    const camposInvalidos = validar(correo, password);
+    setErrores(camposInvalidos);
+    if (Object.keys(camposInvalidos).length > 0) return;
+
     setCargando(true);
-
-    const respuesta = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ correo: datos.get("correo"), password: datos.get("password") }),
-    });
-
-    if (respuesta.ok) {
+    const resultado = await pedirJson(endpoint, "POST", { correo, password });
+    if (resultado.ok) {
       router.replace(destino);
       router.refresh();
       return;
     }
-    const cuerpo = await respuesta.json().catch(() => null);
-    setError(cuerpo?.error ?? "No se pudo iniciar sesión. Intenta de nuevo.");
+    avisar({ tipo: "error", titulo: "No se pudo iniciar sesión", mensaje: resultado.error });
     setCargando(false);
   }
 
   return (
     <form onSubmit={enviar} className="space-y-5" noValidate>
-      <CampoTexto name="correo" etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@empresa.com" required />
+      <CampoTexto name="correo" etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@empresa.com" error={errores.correo} />
       <CampoTexto
         name="password"
         etiqueta="Contraseña"
         type={verPassword ? "text" : "password"}
         autoComplete="current-password"
-        required
+        error={errores.password}
         derecha={
           <button
             type="button"
@@ -54,9 +66,6 @@ export function FormularioLogin({ destino = "/resumen", endpoint = "/api/auth/lo
           </button>
         }
       />
-      <p role="alert" aria-live="polite" className={`rounded-lg bg-red-50 px-3 py-2 text-sm text-peligro ${error ? "" : "hidden"}`}>
-        {error}
-      </p>
       <Boton type="submit" tamano="lg" className="w-full" cargando={cargando}>
         Iniciar sesión
       </Boton>
