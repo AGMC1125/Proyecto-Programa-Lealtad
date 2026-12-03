@@ -15,4 +15,7 @@ export const ENLACES: EnlaceNavegacion[] = [
   { href: "/cumpleanos", etiqueta: "Cumpleaños", icono: "cumpleanos", permiso: "ver_riesgo_cumpleanos" },
   { href: "/canjes", etiqueta: "Canjes", icono: "canjes", permiso: "gestionar_canjes" },
   { href: "/recompensas", etiqueta: "Recompensas", icono: "recompensas", permiso: "gestionar_recompensas" },
+  { href: "/usuarios", etiqueta: "Usuarios", icono: "usuarios", permiso: "gestionar_usuarios" },
+  { href: "/roles", etiqueta: "Roles", icono: "roles", permiso: "gestionar_roles" },
+  { href: "/tokens", etiqueta: "Tokens de API", icono: "tokens", permiso: "gestionar_tokens" },
 ];
