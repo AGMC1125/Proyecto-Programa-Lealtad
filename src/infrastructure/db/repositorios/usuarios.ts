@@ -21,8 +21,18 @@ export async function buscarUsuarioPorId(sql: Ejecutor, id: number): Promise<Fil
   return fila;
 }
 
+export interface FilaUsuarioLista {
+  id: number;
+  nombre: string;
+  correo: string;
+  activo: boolean;
+  rol_id: number;
+  rol: string;
+  creado_en: Date;
+}
+
 export async function listarUsuarios(sql: Ejecutor) {
-  return sql`
+  return sql<FilaUsuarioLista[]>`
     select u.id, u.nombre, u.correo, u.activo, u.rol_id, r.nombre as rol, u.creado_en
     from usuarios u join roles r on r.id = u.rol_id order by u.id`;
 }

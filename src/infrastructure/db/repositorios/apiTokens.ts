@@ -5,8 +5,15 @@ export async function crearApiToken(sql: Ejecutor, nombre: string, tokenHash: st
   return fila.id;
 }
 
+export interface FilaApiToken {
+  id: number;
+  nombre: string;
+  creado_en: Date;
+  revocado_en: Date | null;
+}
+
 export async function listarApiTokens(sql: Ejecutor) {
-  return sql`select id, nombre, creado_en, revocado_en from api_tokens order by id desc`;
+  return sql<FilaApiToken[]>`select id, nombre, creado_en, revocado_en from api_tokens order by id desc`;
 }
 
 export async function revocarApiToken(sql: Ejecutor, id: number): Promise<boolean> {
